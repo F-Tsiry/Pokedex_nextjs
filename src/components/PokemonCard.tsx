@@ -1,3 +1,4 @@
+//use client;
 import styles from './PokemonCard.module.css';
 
 interface PokemonCardProps {
