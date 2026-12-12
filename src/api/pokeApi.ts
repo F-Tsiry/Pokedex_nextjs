@@ -15,15 +15,12 @@ export const getPokemonList = async (): Promise<Pokemon[]> => {
   const data = await response.json();
 
   const pokemonPromises = data.results.map(async (pokemon: { name: string; url: string }) => {
-    const pokemonResponse = await fetch(pokemon.url);
-    const pokemonData = await pokemonResponse.json();
+    const id = Number(pokemon.url.split('/').filter(Boolean).pop());
 
     return {
-      id: pokemonData.id,
-      name: pokemonData.name,
-      image:
-        pokemonData.sprites.other?.['official-artwork']?.front_default ||
-        pokemonData.sprites.front_default,
+      id,
+      name: pokemon.name,
+      image: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`,
     };
   });
 
