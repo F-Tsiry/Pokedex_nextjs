@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Pokemon } from '../api/pokeApi';
+import { Pokemon, PokemonDetails, getPokemonDetails } from '../api/pokeApi';
 import PokemonCard from './PokemonCard';
-import styles from '../app/page.module.css';
+import Details from './Details';
+import styles from './PokedexList.module.css';
 
 interface PokedexListProps {
   pokemons: Pokemon[];
@@ -11,10 +12,24 @@ interface PokedexListProps {
 
 export default function PokedexList({ pokemons }: PokedexListProps) {
   const [search, setSearch] = useState('');
-  
+  const [selectedPokemon, setSelectedPokemon] = useState<PokemonDetails | null>(null);
+  const [loadingDetails, setLoadingDetails] = useState(false);
+
   const filteredPokemons = pokemons.filter((pokemon) =>
     pokemon.name.toLowerCase().includes(search.toLowerCase())
   );
+
+  const handleSelectPokemon = async (id: number) => {
+    setLoadingDetails(true);
+    try {
+      const details = await getPokemonDetails(id);
+      setSelectedPokemon(details);
+    } catch (error) {
+      console.error('Erreur lors du chargement des détails :', error);
+    } finally {
+      setLoadingDetails(false);
+    }
+  };
 
   return (
     <>
@@ -23,18 +38,12 @@ export default function PokedexList({ pokemons }: PokedexListProps) {
         placeholder="Rechercher un Pokémon..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        style={{
-          padding: '10px 15px',
-          borderRadius: '8px',
-          border: '1px solid #333',
-          backgroundColor: '#1e1e1e',
-          color: '#fff',
-          width: '100%',
-          maxWidth: '400px',
-          marginTop: '15px',
-          fontSize: '1rem',
-        }}
+        className={styles.searchInput}
       />
+
+      {loadingDetails && (
+        <p className={styles.loadingText}>Chargement des détails...</p>
+      )}
 
       <ul className={styles.grid}>
         {filteredPokemons.map((pokemon) => (
@@ -43,14 +52,22 @@ export default function PokedexList({ pokemons }: PokedexListProps) {
             id={pokemon.id}
             name={pokemon.name}
             image={pokemon.image}
+            onClick={() => handleSelectPokemon(pokemon.id)}
           />
         ))}
       </ul>
 
       {filteredPokemons.length === 0 && (
-        <p style={{ marginTop: '20px', color: '#aaa' }}>
+        <p className={styles.emptyText}>
           Aucun Pokémon trouvé pour « {search} ».
         </p>
+      )}
+
+      {selectedPokemon && (
+        <Details
+          pokemon={selectedPokemon}
+          onClose={() => setSelectedPokemon(null)}
+        />
       )}
     </>
   );
