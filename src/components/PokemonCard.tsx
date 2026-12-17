@@ -14,7 +14,6 @@ export default function PokemonCard({ id, name, image }: PokemonCardProps) {
         src={image}
         alt={name}
         className={styles.cardImage}
-        loading="lazy"
       />
       <h3 className={styles.cardName}>{name}</h3>
     </li>
